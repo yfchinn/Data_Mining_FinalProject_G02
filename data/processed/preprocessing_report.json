@@ -1,0 +1,197 @@
+{
+  "config": {
+    "first_snapshot_date": "2009-12-31",
+    "last_snapshot_date": "2011-10-31",
+    "horizon_days": 30,
+    "keep_all_countries": true,
+    "separate_cancellations": true,
+    "train_test_split_applied": false,
+    "non_product_codes_removed": [
+      "ADJUST",
+      "ADJUST2",
+      "B",
+      "BANK CHARGES",
+      "C2",
+      "CRUK",
+      "D",
+      "DOT",
+      "M",
+      "POST",
+      "S",
+      "TEST001",
+      "TEST002"
+    ]
+  },
+  "audit_details": {
+    "sheet_1_rows": 525461,
+    "sheet_1_date_min": "2009-12-01 07:45:00",
+    "sheet_1_date_max": "2010-12-09 20:01:00",
+    "sheet_2_rows": 541910,
+    "sheet_2_date_min": "2010-12-01 08:26:00",
+    "sheet_2_date_max": "2011-12-09 12:50:00",
+    "overlap_window_start": "2010-12-01 08:26:00",
+    "overlap_window_end": "2010-12-09 20:01:00",
+    "overlap_rows_in_sheet_1": 22523,
+    "overlap_rows_in_sheet_2": 22523,
+    "within_sheet_exact_duplicates_removed": 11812,
+    "missing_customer_id_rows_removed": 235151,
+    "cancelled_rows_separated": 18390,
+    "cancelled_product_rows": 17587,
+    "cancelled_non_product_rows": 803,
+    "non_positive_price_rows_removed": 70,
+    "non_product_rows_removed": 2829,
+    "non_product_code_counts": {
+      "POST": 1803,
+      "M": 681,
+      "C2": 248,
+      "ADJUST": 32,
+      "BANK CHARGES": 31,
+      "DOT": 16,
+      "TEST001": 9,
+      "D": 5,
+      "ADJUST2": 3,
+      "TEST002": 1
+    }
+  },
+  "filtering_log": [
+    {
+      "step": "0_raw_combined",
+      "rows": 1067371,
+      "unique_invoices": 53628,
+      "unique_customers": 5942,
+      "unique_countries": 43,
+      "reason": "Concatenated Year 2009-2010 and Year 2010-2011 worksheets.",
+      "rows_removed": 0
+    },
+    {
+      "step": "1_remove_cross_sheet_overlap",
+      "rows": 1044848,
+      "unique_invoices": 53628,
+      "unique_customers": 5942,
+      "unique_countries": 43,
+      "reason": "Removed 22,523 overlapping Dec 1-9, 2010 rows duplicated across both sheets.",
+      "rows_removed": 22523
+    },
+    {
+      "step": "2_remove_exact_duplicates",
+      "rows": 1033036,
+      "unique_invoices": 53628,
+      "unique_customers": 5942,
+      "unique_countries": 43,
+      "reason": "Removed 11,812 exact duplicate line items.",
+      "rows_removed": 11812
+    },
+    {
+      "step": "3_drop_missing_customer_id",
+      "rows": 797885,
+      "unique_invoices": 44876,
+      "unique_customers": 5942,
+      "unique_countries": 41,
+      "reason": "Dropped 235,151 rows without Customer ID (guest/anonymous orders and bad-debt adjustments).",
+      "rows_removed": 235151
+    },
+    {
+      "step": "4_separate_cancellations",
+      "rows": 779495,
+      "unique_invoices": 36975,
+      "unique_customers": 5881,
+      "unique_countries": 41,
+      "reason": "Separated 18,390 cancellation/return rows (C-prefix or Quantity <= 0) into transactions_cancelled.parquet.",
+      "rows_removed": 18390
+    },
+    {
+      "step": "5_drop_non_positive_price",
+      "rows": 779425,
+      "unique_invoices": 36969,
+      "unique_customers": 5878,
+      "unique_countries": 41,
+      "reason": "Dropped 70 positive-quantity rows with Price <= 0.",
+      "rows_removed": 70
+    },
+    {
+      "step": "6_drop_non_product_codes",
+      "rows": 776596,
+      "unique_invoices": 36594,
+      "unique_customers": 5852,
+      "unique_countries": 41,
+      "reason": "Dropped 2,829 non-merchandise rows (postage, manual adjustments, carriage, bank charges, discounts, test SKUs).",
+      "rows_removed": 2829
+    }
+  ],
+  "summary": {
+    "clean_transactions": {
+      "rows": 776596,
+      "unique_invoices": 36594,
+      "unique_customers": 5852,
+      "unique_stock_codes": 4621,
+      "unique_countries": 41,
+      "date_min": "2009-12-01 07:45:00",
+      "date_max": "2011-12-09 12:50:00",
+      "missing_description_rows": 0,
+      "uk_row_share": 0.900888,
+      "uk_customer_share": 0.911483,
+      "customers_with_multiple_countries": 12,
+      "top_5_orders_by_amount_gbp": [
+        {
+          "invoice": "581483",
+          "customer_id": "16446",
+          "invoice_date": "2011-12-09 09:15:00",
+          "order_amount": 168469.6,
+          "order_items": 80995,
+          "distinct_skus": 1
+        },
+        {
+          "invoice": "541431",
+          "customer_id": "12346",
+          "invoice_date": "2011-01-18 10:01:00",
+          "order_amount": 77183.6,
+          "order_items": 74215,
+          "distinct_skus": 1
+        },
+        {
+          "invoice": "493819",
+          "customer_id": "14156",
+          "invoice_date": "2010-01-07 12:34:00",
+          "order_amount": 44051.6,
+          "order_items": 25018,
+          "distinct_skus": 94
+        },
+        {
+          "invoice": "556444",
+          "customer_id": "15098",
+          "invoice_date": "2011-06-10 15:28:00",
+          "order_amount": 38970.0,
+          "order_items": 60,
+          "distinct_skus": 1
+        },
+        {
+          "invoice": "524181",
+          "customer_id": "17450",
+          "invoice_date": "2010-09-27 16:59:00",
+          "order_amount": 33167.8,
+          "order_items": 8172,
+          "distinct_skus": 13
+        }
+      ]
+    },
+    "cancelled_transactions": {
+      "rows": 18390,
+      "unique_invoices": 7901,
+      "unique_customers": 2572,
+      "product_code_rows": 17587,
+      "non_product_code_rows": 803
+    },
+    "snapshot_panel": {
+      "total_rows": 86300,
+      "unique_customers": 5633,
+      "num_snapshots": 23,
+      "first_snapshot_date": "2009-12-31",
+      "last_snapshot_date": "2011-10-31",
+      "horizon_days": 30,
+      "positive_count": 18894,
+      "negative_count": 67406,
+      "positive_rate": 0.218934,
+      "train_test_split_applied": false
+    }
+  }
+}

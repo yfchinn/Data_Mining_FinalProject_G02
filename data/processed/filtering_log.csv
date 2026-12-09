@@ -1,0 +1,8 @@
+step,rows,unique_invoices,unique_customers,unique_countries,reason,rows_removed
+0_raw_combined,1067371,53628,5942,43,Concatenated Year 2009-2010 and Year 2010-2011 worksheets.,0
+1_remove_cross_sheet_overlap,1044848,53628,5942,43,"Removed 22,523 overlapping Dec 1-9, 2010 rows duplicated across both sheets.",22523
+2_remove_exact_duplicates,1033036,53628,5942,43,"Removed 11,812 exact duplicate line items.",11812
+3_drop_missing_customer_id,797885,44876,5942,41,"Dropped 235,151 rows without Customer ID (guest/anonymous orders and bad-debt adjustments).",235151
+4_separate_cancellations,779495,36975,5881,41,"Separated 18,390 cancellation/return rows (C-prefix or Quantity <= 0) into transactions_cancelled.parquet.",18390
+5_drop_non_positive_price,779425,36969,5878,41,Dropped 70 positive-quantity rows with Price <= 0.,70
+6_drop_non_product_codes,776596,36594,5852,41,"Dropped 2,829 non-merchandise rows (postage, manual adjustments, carriage, bank charges, discounts, test SKUs).",2829
