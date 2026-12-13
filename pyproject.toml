@@ -1,0 +1,15 @@
+[project]
+name = "data-mining-finalproject-g02"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "catboost>=1.2.10",
+    "lightgbm>=4.7.0",
+    "matplotlib>=3.9",
+    "numpy>=1.24.0",
+    "openpyxl>=3.1.0",
+    "pandas>=2.0.0",
+    "pyarrow>=14.0.0",
+    "scikit-learn>=1.5",
+    "xgboost-cpu>=3.4.1",
+]

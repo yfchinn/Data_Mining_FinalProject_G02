@@ -19,7 +19,16 @@ import numpy as np
 import pandas as pd
 
 
-def build(proc: Path) -> pd.DataFrame:
+WINDOWS = (30, 60, 90)
+PROPOSED_EXTRA = (
+    "median_gap_days", "recency_over_median_gap",
+    *(f"orders_{days}d" for days in WINDOWS),
+    *(f"spend_{days}d" for days in WINDOWS),
+    "orders_30d_change", "spend_30d_change",
+)
+
+
+def build(proc: Path, *, proposed: bool = False) -> pd.DataFrame:
     tx = pd.read_parquet(proc / "transactions_clean.parquet",
                          columns=["invoice", "stock_code", "invoice_date", "customer_id",
                                   "country", "total_amount"])
@@ -50,16 +59,30 @@ def build(proc: Path) -> pd.DataFrame:
         f["avg_order_value"] = f["monetary"] / f["frequency"]
         span = (f["last_date"] - f["first_date"]).dt.total_seconds() / 86400
         f["avg_gap_days"] = np.where(f["frequency"] > 1, span / (f["frequency"] - 1), np.nan)
-        for d in (30, 90):
+        window_cols = []
+        for d in WINDOWS if proposed else (30, 90):
             w = h[h["invoice_date"] >= cutoff - pd.Timedelta(days=d)]
-            f[f"orders_{d}d"] = w.groupby("customer_id")["invoice"].nunique()
-        w90 = h[h["invoice_date"] >= cutoff - pd.Timedelta(days=90)]
-        f["spend_90d"] = w90.groupby("customer_id")["spend"].sum()
+            window = w.groupby("customer_id")
+            orders_col, spend_col = f"orders_{d}d", f"spend_{d}d"
+            f[orders_col] = window["invoice"].nunique()
+            window_cols.append(orders_col)
+            if proposed or d == 90:
+                f[spend_col] = window["spend"].sum()
+                window_cols.append(spend_col)
+        f[window_cols] = f[window_cols].fillna(0)
+        if proposed:
+            purchase_days = h[["customer_id"]].assign(purchase_day=h["invoice_date"].dt.normalize())
+            purchase_days = purchase_days.drop_duplicates().sort_values(["customer_id", "purchase_day"])
+            gaps = purchase_days.groupby("customer_id")["purchase_day"].diff().dt.days
+            f["median_gap_days"] = gaps.groupby(purchase_days["customer_id"]).median()
+            f["recency_over_median_gap"] = f["recency_days"] / f["median_gap_days"]
+            # The preceding 30 days are the part of the 60-day window outside the recent 30 days.
+            f["orders_30d_change"] = f["orders_30d"] - (f["orders_60d"] - f["orders_30d"])
+            f["spend_30d_change"] = f["spend_30d"] - (f["spend_60d"] - f["spend_30d"])
         f["n_distinct_skus"] = tx[tx["invoice_date"] < cutoff].groupby("customer_id")["stock_code"].nunique()
         r = returns[returns["invoice_date"] < cutoff].groupby("customer_id")["invoice"].nunique()
         f["return_invoices"] = r
-        f[["orders_30d", "orders_90d", "spend_90d", "return_invoices"]] = (
-            f[["orders_30d", "orders_90d", "spend_90d", "return_invoices"]].fillna(0))
+        f["return_invoices"] = f["return_invoices"].fillna(0)
         f["return_ratio"] = f["return_invoices"] / f["frequency"]
         first_country = h.sort_values("invoice_date").groupby("customer_id")["country"].first()
         f["is_uk"] = (first_country == "United Kingdom").astype(int)
@@ -76,11 +99,15 @@ def build(proc: Path) -> pd.DataFrame:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
-    ap.add_argument("--out", type=Path, default=Path("data/features/snapshot_features.parquet"))
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--proposed", action="store_true", help="Add purchase-cycle and 30/60/90-day features")
     ap.add_argument("--valid-date", default="2011-09-30")
     ap.add_argument("--test-date", default="2011-10-31")
     a = ap.parse_args()
-    df = build(a.processed_dir)
+    if a.out is None:
+        name = "snapshot_features_proposed.parquet" if a.proposed else "snapshot_features.parquet"
+        a.out = Path("data/features") / name
+    df = build(a.processed_dir, proposed=a.proposed)
     v, t = pd.Timestamp(a.valid_date), pd.Timestamp(a.test_date)
     df["split"] = np.select([df["snapshot_date"] == t, df["snapshot_date"] == v,
                              df["snapshot_date"] < v], ["test", "valid", "train"], "unused")

@@ -1,0 +1,51 @@
+{
+  "features": [
+    "recency_days",
+    "frequency",
+    "monetary"
+  ],
+  "categorical_features": [],
+  "seed": 42,
+  "task_type": "CPU",
+  "threads": 4,
+  "devices": null,
+  "xgboost_version": "3.4.1",
+  "search_space": {
+    "n_estimators": [
+      100,
+      300,
+      500
+    ],
+    "max_depth": [
+      3,
+      5,
+      7
+    ],
+    "learning_rate": [
+      0.01,
+      0.05,
+      0.1
+    ],
+    "subsample": [
+      0.8,
+      1.0
+    ],
+    "colsample_bytree": [
+      0.8,
+      1.0
+    ]
+  },
+  "trials": 30,
+  "best_trial": 13,
+  "best_params": {
+    "subsample": 0.8,
+    "n_estimators": 100,
+    "max_depth": 3,
+    "learning_rate": 0.01,
+    "colsample_bytree": 0.8
+  },
+  "selection_metric": "mean CV lift_at_10",
+  "fixed_settings": null,
+  "transactions": null,
+  "feature_table": null
+}

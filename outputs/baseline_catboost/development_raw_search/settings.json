@@ -1,0 +1,53 @@
+{
+  "features": [
+    "invoice_date",
+    "country",
+    "stock_code",
+    "quantity",
+    "price"
+  ],
+  "categorical_features": [
+    "country",
+    "stock_code"
+  ],
+  "seed": 42,
+  "task_type": "CPU",
+  "threads": 4,
+  "devices": null,
+  "catboost_version": "1.2.10",
+  "search_space": {
+    "iterations": [
+      100,
+      300,
+      500
+    ],
+    "depth": [
+      3,
+      5,
+      7
+    ],
+    "learning_rate": [
+      0.01,
+      0.05,
+      0.1
+    ],
+    "l2_leaf_reg": [
+      1,
+      3,
+      5,
+      10
+    ]
+  },
+  "trials": 30,
+  "best_trial": 17,
+  "best_params": {
+    "learning_rate": 0.1,
+    "l2_leaf_reg": 5,
+    "iterations": 300,
+    "depth": 5
+  },
+  "selection_metric": "mean CV lift_at_10",
+  "fixed_settings": null,
+  "transactions": "/mnt/HDD7/yucheli/python/Data_Mining/Data_Mining_FinalProject_G02/data/processed/transactions_clean.parquet",
+  "feature_table": null
+}

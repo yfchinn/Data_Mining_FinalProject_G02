@@ -1,0 +1,61 @@
+{
+  "features": [
+    "invoice_date",
+    "country",
+    "stock_code",
+    "quantity",
+    "price"
+  ],
+  "categorical_features": [
+    "country",
+    "stock_code"
+  ],
+  "seed": 42,
+  "task_type": "CPU",
+  "threads": 4,
+  "devices": null,
+  "xgboost_version": "3.4.1",
+  "search_space": {
+    "n_estimators": [
+      100,
+      300,
+      500
+    ],
+    "max_depth": [
+      3,
+      5,
+      7
+    ],
+    "learning_rate": [
+      0.01,
+      0.05,
+      0.1
+    ],
+    "subsample": [
+      0.8,
+      1.0
+    ],
+    "colsample_bytree": [
+      0.8,
+      1.0
+    ]
+  },
+  "trials": 30,
+  "best_trial": 26,
+  "best_params": {
+    "subsample": 1.0,
+    "n_estimators": 100,
+    "max_depth": 7,
+    "learning_rate": 0.05,
+    "colsample_bytree": 0.8
+  },
+  "selection_metric": "mean CV lift_at_10",
+  "fixed_settings": "outputs/baseline_xgboost/development_raw_search/settings.json",
+  "transactions": "/mnt/HDD7/yucheli/python/Data_Mining/Data_Mining_FinalProject_G02/data/processed/transactions_clean.parquet",
+  "feature_table": null,
+  "evaluation": "final_test",
+  "refit_rows": 80667,
+  "refit_start": "2009-12-31",
+  "refit_end": "2011-09-30",
+  "test_date": "2011-10-31"
+}

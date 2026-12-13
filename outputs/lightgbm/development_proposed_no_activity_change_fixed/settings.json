@@ -1,0 +1,35 @@
+{
+  "features": [
+    "recency_days",
+    "frequency",
+    "monetary",
+    "median_gap_days",
+    "recency_over_median_gap",
+    "orders_30d",
+    "orders_60d",
+    "orders_90d",
+    "spend_30d",
+    "spend_60d",
+    "spend_90d"
+  ],
+  "categorical_features": [],
+  "seed": 42,
+  "task_type": "CPU",
+  "threads": 4,
+  "devices": null,
+  "lightgbm_version": "4.7.0",
+  "search_space": null,
+  "trials": 1,
+  "best_trial": 1,
+  "best_params": {
+    "n_estimators": 300,
+    "max_depth": 5,
+    "num_leaves": 15,
+    "learning_rate": 0.05,
+    "min_child_samples": 50
+  },
+  "selection_metric": null,
+  "fixed_settings": "outputs/lightgbm/development_proposed_fixed/settings.json",
+  "transactions": null,
+  "feature_table": "/mnt/HDD7/yucheli/python/Data_Mining/Data_Mining_FinalProject_G02/data/features/snapshot_features_proposed.parquet"
+}

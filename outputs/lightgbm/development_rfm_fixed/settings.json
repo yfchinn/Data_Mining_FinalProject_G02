@@ -1,0 +1,27 @@
+{
+  "features": [
+    "recency_days",
+    "frequency",
+    "monetary"
+  ],
+  "categorical_features": [],
+  "seed": 42,
+  "task_type": "CPU",
+  "threads": 4,
+  "devices": null,
+  "lightgbm_version": "4.7.0",
+  "search_space": null,
+  "trials": 1,
+  "best_trial": 1,
+  "best_params": {
+    "n_estimators": 300,
+    "max_depth": 5,
+    "num_leaves": 15,
+    "learning_rate": 0.05,
+    "min_child_samples": 50
+  },
+  "selection_metric": null,
+  "fixed_settings": "/dev/stdin",
+  "transactions": null,
+  "feature_table": null
+}

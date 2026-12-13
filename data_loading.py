@@ -17,11 +17,15 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import TimeSeriesSplit
 
+from build_features import PROPOSED_EXTRA
+
 DEFAULT_PATH = Path(__file__).resolve().parent / "data/features/snapshot_features.parquet"
+PROPOSED_PATH = DEFAULT_PATH.with_name("snapshot_features_proposed.parquet")
 DATE = "snapshot_date"
 TARGET = "repurchase_30d"
 KEYS = ["customer_id", DATE]
 RFM = ("recency_days", "frequency", "monetary")
+PROPOSED = RFM + PROPOSED_EXTRA
 FEATURES = RFM + (
     "tenure_days", "avg_order_value", "avg_gap_days", "orders_30d", "orders_90d",
     "spend_90d", "n_distinct_skus", "return_invoices", "return_ratio", "is_uk",
@@ -92,12 +96,17 @@ def _folds(dates):
 def load_data(path=DEFAULT_PATH, *, features=FEATURES) -> Splits:
     """預設共用 13 欄。RFM 用 features=RFM，月份消融用 features=ALL_FEATURES。"""
     columns = list(features)
-    if not columns or len(set(columns)) != len(columns) or set(columns) - set(ALL_FEATURES):
-        raise ValueError("請從 ALL_FEATURES 選取不重複的特徵")
+    if not columns or len(set(columns)) != len(columns) or set(columns) - set(ALL_FEATURES + PROPOSED):
+        raise ValueError("請從 ALL_FEATURES 或 PROPOSED 選取不重複的特徵")
     df = pd.read_parquet(path)
     if DATE in df:
         df[DATE] = pd.to_datetime(df[DATE], errors="raise")
     _validate(df)
+    for column in set(columns) - set(ALL_FEATURES):
+        if column not in df or not pd.api.types.is_numeric_dtype(df[column]) or np.isinf(df[column]).any():
+            raise ValueError(f"{column} 必須存在、是數值且不可含無限值")
+        if column not in {"median_gap_days", "recency_over_median_gap"} and df[column].isna().any():
+            raise ValueError(f"{column} 不可含缺失值")
     df = df.sort_values([DATE, "customer_id"], ignore_index=True)
     monthly = df.groupby(DATE).agg(
         split=("split", "first"), rows=(TARGET, "size"), positives=(TARGET, "sum"),
