@@ -110,7 +110,8 @@ def evaluate(params, X_fit, y_fit, X_eval, y_eval, keys, args):
     scores = model.predict_proba(X_eval)[:, 1]
     elapsed = perf_counter() - fitted
     metrics = ranking_metrics(y_eval, scores, keys["customer_id"])
-    return scores, dict(**metrics, train_seconds=fitted - start, inference_seconds=elapsed)
+    stats = dict(**metrics, train_seconds=fitted - start, inference_seconds=elapsed)
+    return scores, stats, model, X_eval
 
 
 def rank_predictions(predictions, args):
@@ -122,9 +123,122 @@ def rank_predictions(predictions, args):
     return ranked
 
 
+def explain_final_model(args, model, X_train, X_test, test, scores):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import shap
+
+    started = perf_counter()
+    reference_path = args.fixed_settings.with_name("predictions.parquet")
+    reference = pd.read_parquet(reference_path, columns=[*KEYS, "y_true", "y_score"])
+    aligned = test.keys.merge(reference, on=KEYS, how="left", validate="one_to_one")
+    np.testing.assert_array_equal(aligned["y_true"], test.y)
+    np.testing.assert_allclose(aligned["y_score"], scores, rtol=0, atol=1e-12)
+
+    probability_scale = args.model == "lightgbm"
+    if probability_scale:
+        background = X_train.sample(n=100, random_state=SEED)
+        explainer = shap.TreeExplainer(model, data=background, model_output="probability",
+                                      feature_perturbation="interventional")
+        values = explainer(X_test)
+        np.testing.assert_allclose(values.base_values + values.values.sum(axis=1), scores,
+                                   rtol=0, atol=1e-6)
+        contributions = pd.DataFrame(values.values * 100, columns=X_test.columns)
+        base_values = values.base_values * 100
+        unit, base_column = "pp", "base_probability_pp"
+        xlabel = "SHAP value (percentage points of predicted repurchase probability)"
+        method = dict(model_output="probability", feature_perturbation="interventional",
+                      background_rows=len(background), background_source="refit snapshots")
+    else:
+        categories = [name for name in CATEGORICAL if name in X_test]
+        if args.model == "catboost":
+            pool = catboost.Pool(X_test, cat_features=categories, thread_count=args.threads)
+            values = model.get_feature_importance(pool, type="ShapValues", thread_count=args.threads)
+        else:
+            matrix = xgboost.DMatrix(X_test, enable_categorical=bool(categories), nthread=args.threads)
+            values = model.get_booster().predict(matrix, pred_contribs=True)
+        contributions = pd.DataFrame(values[:, :-1], columns=X_test.columns, dtype=float)
+        base_values = values[:, -1].astype(float)
+        margins = base_values + contributions.sum(axis=1)
+        np.testing.assert_allclose(1 / (1 + np.exp(-margins)), scores, rtol=0, atol=2e-6)
+        unit, base_column = "log_odds", "base_log_odds"
+        xlabel = "SHAP value (log-odds of repurchase)"
+        method = dict(model_output="log_odds", feature_perturbation="tree_path_dependent",
+                      background_source="native tree paths")
+
+    # Resample October customers while holding the model and background fixed.
+    rng = np.random.default_rng(SEED)
+    absolute = contributions.abs().to_numpy()
+    repetitions = 2000
+    bootstrap = np.array([
+        absolute[rng.integers(len(test.y), size=len(test.y))].mean(axis=0)
+        for _ in range(repetitions)
+    ])
+    low, high = np.quantile(bootstrap, [0.025, 0.975], axis=0)
+    numeric = X_test.select_dtypes(include="number")
+    direction = numeric.corrwith(contributions[numeric.columns], method="spearman")
+    importance = f"mean_abs_shap_{unit}"
+    summary = pd.DataFrame({
+        "feature": X_test.columns,
+        importance: absolute.mean(axis=0),
+        f"ci95_low_{unit}": low,
+        f"ci95_high_{unit}": high,
+        "spearman_feature_vs_shap": direction.reindex(X_test.columns).to_numpy(),
+    }).sort_values(importance, ascending=False)
+
+    cases = test.keys.assign(y_true=test.y, y_score=scores,
+                             absolute_error_pp=(test.y - scores).abs() * 100)
+    named_contributions = contributions.add_prefix(f"shap_{unit}_")
+    args.output.mkdir(parents=True, exist_ok=True)
+    summary.to_csv(args.output / "feature_importance.csv", index=False)
+    pd.concat([cases.assign(**{base_column: base_values}), named_contributions], axis=1).to_parquet(
+        args.output / "contributions.parquet", index=False,
+    )
+
+    # Nominal inputs have no numeric ordering, so beeswarm shows them in gray.
+    categorical_types = dict.fromkeys(X_test.columns.difference(numeric.columns), "category")
+    plot_data = X_test.astype(categorical_types) if categorical_types else X_test.to_numpy()
+    explanation = shap.Explanation(values=contributions.to_numpy(), base_values=base_values,
+                                   data=plot_data, feature_names=X_test.columns.tolist())
+    axis = shap.plots.beeswarm(explanation, max_display=X_test.shape[1], show=False)
+    axis.set_xlabel(xlabel)
+    axis.figure.savefig(args.output / "beeswarm.png", dpi=220, bbox_inches="tight")
+    plt.close(axis.figure)
+    if probability_scale:
+        worst = cases.sort_values(["absolute_error_pp", "customer_id"], ascending=[False, True]).head(3)
+        details = pd.concat([worst, X_test.loc[worst.index], named_contributions.loc[worst.index]], axis=1)
+        details.to_csv(args.output / "largest_errors.csv", index=False)
+        for number, (index, case) in enumerate(worst.iterrows(), 1):
+            shap.plots.waterfall(explanation[index], max_display=X_test.shape[1], show=False)
+            figure = plt.gcf()
+            figure.axes[0].set_xlabel("Predicted repurchase probability (%)")
+            figure.suptitle(f"Customer {case.customer_id} | observed {case.y_true} | predicted {case.y_score:.2%}",
+                            y=1.02)
+            figure.savefig(args.output / f"error_{number}.png", dpi=220, bbox_inches="tight")
+            plt.close(figure)
+        print(worst.to_string(index=False))
+
+    settings = dict(
+        fixed_settings=str(args.fixed_settings), reference_predictions=str(reference_path),
+        features=list(X_test.columns), test_rows=len(test.y), refit_rows=len(X_train), seed=SEED,
+        model=args.model, model_version=VERSIONS[args.model], feature_set=args.feature_set,
+        shap_version=shap.__version__, **method,
+        bootstrap_repetitions=repetitions, bootstrap_unit="October customer",
+        bootstrap_interval="95% percentile, conditional on fixed model and background",
+        elapsed_seconds=perf_counter() - started,
+    )
+    (args.output / "settings.json").write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+    print(summary.round(4).to_string(index=False))
+
+
 def final_test(args, source, train, test, X_train, X_test):
     params = source["best_params"]
-    scores, stats = evaluate(params, X_train, train.y, X_test, test.y, test.keys, args)
+    scores, stats, model, prepared_test = evaluate(params, X_train, train.y, X_test, test.y, test.keys, args)
+    if args.shap:
+        explain_final_model(args, model, X_train, prepared_test, test, scores)
+        return
     row = dict(split="test", fold=0, snapshot_date=test.keys[DATE].iloc[0], n=len(test.y),
                k=(len(test.y) + 9) // 10, positive_rate=test.y.mean(), **stats)
     predictions = test.keys.assign(y_true=test.y, y_score=scores, split="test", fold=0)
@@ -183,8 +297,8 @@ def run(args):
         predictions = []
         for fold, (fit, valid) in enumerate(data.cv, 1):
             eval_keys, y = train.keys.iloc[valid], train.y.iloc[valid]
-            scores, stats = evaluate(params, X_train.iloc[fit], train.y.iloc[fit],
-                                     X_train.iloc[valid], y, eval_keys, args)
+            scores, stats, _, _ = evaluate(params, X_train.iloc[fit], train.y.iloc[fit],
+                                           X_train.iloc[valid], y, eval_keys, args)
             trials.append(dict(trial=trial, fold=fold, split="cv", **params,
                                snapshot_date=eval_keys[DATE].iloc[0], n=len(y),
                                k=(len(y) + 9) // 10, positive_rate=y.mean(), **stats))
@@ -196,7 +310,7 @@ def run(args):
     search = pd.DataFrame(trials)
     # idxmax picks the first sampled trial if the mean Lift is tied.
     best = int(search.groupby("trial")["lift_at_10"].mean().idxmax())
-    scores, stats = evaluate(parameters[best], X_train, train.y, X_val, val.y, val.keys, args)
+    scores, stats, _, _ = evaluate(parameters[best], X_train, train.y, X_val, val.y, val.keys, args)
     validation = dict(trial=best, fold=0, split="val", **parameters[best],
                       snapshot_date=val.keys[DATE].iloc[0], n=len(val.y), k=(len(val.y) + 9) // 10,
                       positive_rate=val.y.mean(), **stats)
@@ -239,16 +353,21 @@ if __name__ == "__main__":
     parser.add_argument("--trials", type=int, choices=range(1, 109), default=30, metavar="1..108")
     parser.add_argument("--fixed-settings", type=Path, help="Reuse best_params from another run's settings.json")
     parser.add_argument("--test", action="store_true", help="Refit with frozen settings and evaluate October")
+    parser.add_argument("--shap", action="store_true", help="Explain saved final predictions with TreeSHAP")
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--task-type", choices=("CPU", "GPU"), default="CPU")
     parser.add_argument("--devices", default="0", help="CatBoost GPU device IDs, e.g. 0 or 0:1")
     args = parser.parse_args()
     if args.test and args.fixed_settings is None:
         parser.error("--test requires --fixed-settings")
+    if args.shap:
+        allowed = {"proposed-no-activity-change"} if args.model == "lightgbm" else {"raw", "rfm"}
+        if not args.test or args.feature_set not in allowed:
+            parser.error(f"--shap requires --test and one of these feature sets for {args.model}: {sorted(allowed)}")
     if args.model != "catboost" and args.task_type != "CPU":
         parser.error("This workflow currently runs XGBoost and LightGBM on CPU")
     if args.output is None:
-        name = "test" if args.test else "development"
+        name = "shap" if args.shap else "test" if args.test else "development"
         if args.feature_set != "raw":
             name += "_" + args.feature_set.replace("-", "_")
         if args.task_type == "GPU":

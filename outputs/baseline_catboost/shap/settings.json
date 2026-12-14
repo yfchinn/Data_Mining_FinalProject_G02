@@ -1,0 +1,25 @@
+{
+  "fixed_settings": "outputs/baseline_catboost/test/settings.json",
+  "reference_predictions": "outputs/baseline_catboost/test/predictions.parquet",
+  "features": [
+    "invoice_date",
+    "country",
+    "stock_code",
+    "quantity",
+    "price"
+  ],
+  "test_rows": 5633,
+  "refit_rows": 80667,
+  "seed": 42,
+  "model": "catboost",
+  "model_version": "1.2.10",
+  "feature_set": "raw",
+  "shap_version": "0.54.1",
+  "model_output": "log_odds",
+  "feature_perturbation": "tree_path_dependent",
+  "background_source": "native tree paths",
+  "bootstrap_repetitions": 2000,
+  "bootstrap_unit": "October customer",
+  "bootstrap_interval": "95% percentile, conditional on fixed model and background",
+  "elapsed_seconds": 1.2392845759168267
+}

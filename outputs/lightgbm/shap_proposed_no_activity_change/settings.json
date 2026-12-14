@@ -1,0 +1,29 @@
+{
+  "fixed_settings": "outputs/lightgbm/test_proposed_no_activity_change/settings.json",
+  "reference_predictions": "outputs/lightgbm/test_proposed_no_activity_change/predictions.parquet",
+  "features": [
+    "recency_days",
+    "frequency",
+    "monetary",
+    "median_gap_days",
+    "recency_over_median_gap",
+    "orders_30d",
+    "orders_60d",
+    "orders_90d",
+    "spend_30d",
+    "spend_60d",
+    "spend_90d"
+  ],
+  "test_rows": 5633,
+  "refit_rows": 80667,
+  "seed": 42,
+  "shap_version": "0.54.1",
+  "model_output": "probability",
+  "feature_perturbation": "interventional",
+  "background_rows": 100,
+  "background_source": "refit snapshots",
+  "bootstrap_repetitions": 2000,
+  "bootstrap_unit": "October customer",
+  "bootstrap_interval": "95% percentile, conditional on fixed model and background",
+  "elapsed_seconds": 23.77482970803976
+}

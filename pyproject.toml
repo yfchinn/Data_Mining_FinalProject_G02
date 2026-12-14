@@ -11,5 +11,6 @@ dependencies = [
     "pandas>=2.0.0",
     "pyarrow>=14.0.0",
     "scikit-learn>=1.5",
+    "shap>=0.54.1",
     "xgboost-cpu>=3.4.1",
 ]

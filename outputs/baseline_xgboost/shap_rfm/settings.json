@@ -1,0 +1,23 @@
+{
+  "fixed_settings": "outputs/baseline_xgboost/test_rfm/settings.json",
+  "reference_predictions": "outputs/baseline_xgboost/test_rfm/predictions.parquet",
+  "features": [
+    "recency_days",
+    "frequency",
+    "monetary"
+  ],
+  "test_rows": 5633,
+  "refit_rows": 80667,
+  "seed": 42,
+  "model": "xgboost",
+  "model_version": "3.4.1",
+  "feature_set": "rfm",
+  "shap_version": "0.54.1",
+  "model_output": "log_odds",
+  "feature_perturbation": "tree_path_dependent",
+  "background_source": "native tree paths",
+  "bootstrap_repetitions": 2000,
+  "bootstrap_unit": "October customer",
+  "bootstrap_interval": "95% percentile, conditional on fixed model and background",
+  "elapsed_seconds": 1.2289902633056045
+}

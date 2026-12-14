@@ -1,0 +1,23 @@
+{
+  "fixed_settings": "outputs/baseline_catboost/test_rfm/settings.json",
+  "reference_predictions": "outputs/baseline_catboost/test_rfm/predictions.parquet",
+  "features": [
+    "recency_days",
+    "frequency",
+    "monetary"
+  ],
+  "test_rows": 5633,
+  "refit_rows": 80667,
+  "seed": 42,
+  "model": "catboost",
+  "model_version": "1.2.10",
+  "feature_set": "rfm",
+  "shap_version": "0.54.1",
+  "model_output": "log_odds",
+  "feature_perturbation": "tree_path_dependent",
+  "background_source": "native tree paths",
+  "bootstrap_repetitions": 2000,
+  "bootstrap_unit": "October customer",
+  "bootstrap_interval": "95% percentile, conditional on fixed model and background",
+  "elapsed_seconds": 2.0078809335827827
+}

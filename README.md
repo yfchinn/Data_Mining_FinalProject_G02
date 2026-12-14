@@ -70,6 +70,78 @@ For LightGBM, we sampled 30 of 162 combinations with seed `42`. Trial 9 achieved
 | `learning_rate` | 0.01, 0.05, 0.1 | 0.05 |
 | `min_child_samples` | 20, 50, 100 | 100 |
 
+## Feature Explanations (SHAP)
+
+### Proposed LightGBM Model
+
+We explained all 5,633 October test predictions from the 11-feature LightGBM model. The refit used the frozen hyperparameters and reproduced the saved test scores. We used TreeSHAP on the probability scale with 100 background snapshots sampled from the refit data (seed `42`). The 95% percentile intervals use 2,000 bootstrap resamples of October customers, with the model and background sample held fixed. [Run settings](outputs/lightgbm/shap_proposed_no_activity_change/settings.json)
+
+| Feature | Mean absolute SHAP (percentage points) | 95% bootstrap CI | Spearman ρ (feature value vs. signed SHAP) |
+|---|---:|---:|---:|
+| `recency_days` | 5.061 | [4.985, 5.138] | −0.922 |
+| `median_gap_days` | 3.320 | [3.248, 3.393] | −0.889 |
+| `spend_90d` | 2.566 | [2.534, 2.598] | +0.838 |
+| `orders_90d` | 2.222 | [2.148, 2.297] | +0.621 |
+| `monetary` | 1.729 | [1.694, 1.764] | +0.949 |
+| `recency_over_median_gap` | 1.409 | [1.378, 1.441] | +0.347 |
+| `frequency` | 1.213 | [1.147, 1.279] | +0.639 |
+| `spend_60d` | 0.781 | [0.765, 0.797] | +0.811 |
+| `spend_30d` | 0.249 | [0.242, 0.256] | +0.681 |
+| `orders_60d` | 0.159 | [0.149, 0.169] | −0.080 |
+| `orders_30d` | 0.021 | [0.019, 0.023] | −0.129 |
+
+Longer time since the last order and longer purchase intervals generally lowered predicted repurchase probabilities. Higher 90-day spending and order counts generally raised them. These directions agree with the exploratory analysis. The two 90-day features were highly correlated (Spearman ρ = 0.94), so interpret their contributions together. [Exploratory analysis](outputs/efa/efa_summary.json) · [All feature statistics](outputs/lightgbm/shap_proposed_no_activity_change/feature_importance.csv) · [Beeswarm plot](outputs/lightgbm/shap_proposed_no_activity_change/beeswarm.png)
+
+### Largest Test Errors
+
+The three largest absolute errors were returning customers whom the model ranked low. Each had placed only one previous order, had last ordered at least 474 days before the cutoff, and had no orders in the preceding 90 days. Recency lowered each predicted probability by 9.35–9.76 percentage points relative to the SHAP baseline, the largest downward contribution in all three cases. [Case details and feature contributions](outputs/lightgbm/shap_proposed_no_activity_change/largest_errors.csv)
+
+| Customer | Days since last order | Predicted probability | Observed outcome | Absolute error (percentage points) |
+|---|---:|---:|---|---:|
+| [13739](outputs/lightgbm/shap_proposed_no_activity_change/error_1.png) | 488.57 | 1.74% | Repurchased | 98.26 |
+| [18123](outputs/lightgbm/shap_proposed_no_activity_change/error_2.png) | 474.47 | 1.74% | Repurchased | 98.26 |
+| [16666](outputs/lightgbm/shap_proposed_no_activity_change/error_3.png) | 582.37 | 1.75% | Repurchased | 98.25 |
+
+Reproduce the SHAP analysis from the saved final-test settings and predictions.
+
+```bash
+uv run --locked baseline_catboost.py --model lightgbm --feature-set proposed-no-activity-change --test --shap \
+  --fixed-settings outputs/lightgbm/test_proposed_no_activity_change/settings.json
+```
+
+### CatBoost and XGBoost Baselines
+
+We computed native TreeSHAP for both Raw and RFM versions of CatBoost and XGBoost, using the same 5,633 October customers and each model's frozen hyperparameters. The tables report mean absolute SHAP in log-odds and 95% intervals from 2,000 customer bootstrap resamples. Use feature ranks and directions when comparing these baselines with the LightGBM probability-scale analysis.
+
+| Raw Feature | CatBoost Mean [95% CI] | XGBoost Mean [95% CI] |
+|---|---:|---:|
+| `invoice_date` | **0.3311** [0.3252, 0.3369] | **0.3665** [0.3602, 0.3725] |
+| `stock_code` | 0.2661 [0.2602, 0.2724] | 0.2329 [0.2219, 0.2439] |
+| `country` | 0.1303 [0.1251, 0.1354] | 0.0382 [0.0349, 0.0417] |
+| `quantity` | 0.0613 [0.0599, 0.0628] | 0.0624 [0.0612, 0.0637] |
+| `price` | 0.0344 [0.0333, 0.0355] | 0.0419 [0.0408, 0.0431] |
+
+Both Raw models ranked the latest order timestamp first and the stock code second. More recent timestamps generally pushed the repurchase score up. [CatBoost Raw results](outputs/baseline_catboost/shap/) · [CatBoost Raw beeswarm](outputs/baseline_catboost/shap/beeswarm.png) · [XGBoost Raw results](outputs/baseline_xgboost/shap/) · [XGBoost Raw beeswarm](outputs/baseline_xgboost/shap/beeswarm.png)
+
+| RFM Feature | CatBoost Mean [95% CI] | XGBoost Mean [95% CI] |
+|---|---:|---:|
+| `recency_days` | **0.6261** [0.6190, 0.6330] | **0.3205** [0.3169, 0.3241] |
+| `frequency` | 0.2498 [0.2416, 0.2581] | 0.2274 [0.2222, 0.2326] |
+| `monetary` | 0.2670 [0.2631, 0.2706] | 0.1130 [0.1110, 0.1150] |
+
+Both RFM models ranked recency first. A longer time since the latest order generally lowered the repurchase score. Cumulative spending ranked second for CatBoost, while order frequency ranked second for XGBoost. [CatBoost RFM results](outputs/baseline_catboost/shap_rfm/) · [CatBoost RFM beeswarm](outputs/baseline_catboost/shap_rfm/beeswarm.png) · [XGBoost RFM results](outputs/baseline_xgboost/shap_rfm/) · [XGBoost RFM beeswarm](outputs/baseline_xgboost/shap_rfm/beeswarm.png)
+
+Reproduce the four baseline explanations from the saved final-test outputs.
+
+```bash
+for model in catboost xgboost; do
+  uv run --locked baseline_catboost.py --model "$model" --feature-set raw --test --shap \
+    --fixed-settings "outputs/baseline_$model/test/settings.json"
+  uv run --locked baseline_catboost.py --model "$model" --feature-set rfm --test --shap \
+    --fixed-settings "outputs/baseline_$model/test_rfm/settings.json"
+done
+```
+
 ## 重跑開發實驗
 
 在專案根目錄使用 `uv`。若需要從原始 Excel 重建交易與顧客快照，先執行 `uv run --locked preprocess.py` 和 `uv run --locked build_features.py`。
