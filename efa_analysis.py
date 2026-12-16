@@ -16,7 +16,7 @@ MODEL = ["recency_days", "frequency", "monetary", "median_gap_days", "recency_ov
 DROPPED = ["orders_30d_change", "spend_30d_change", "avg_order_value", "n_distinct_skus",
            "return_invoices", "return_ratio", "tenure_days", "is_uk"]
 BLUE, GRAY, INK, MUTED, GRID = "#257de0", "#a8a8a8", "#191919", "#666666", "#e6e6e6"
-plt.rcParams.update({"font.size": 10, "axes.edgecolor": MUTED, "axes.labelcolor": INK,
+plt.rcParams.update({"font.size": 7.5, "font.family": "DejaVu Sans", "axes.edgecolor": MUTED, "axes.labelcolor": INK,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False,
                      "axes.spines.right": False, "figure.dpi": 200})
 
@@ -30,11 +30,14 @@ def bar(ax, labels, rates, title, xlabel, colors=None):
     vals = np.asarray(rates) * 100
     ax.bar(labels, vals, color=colors or BLUE, width=0.62)
     for x, v in enumerate(vals):
-        ax.text(x, v + 1, f"{v:.0f}%", ha="center", fontsize=8, color=INK)
-    ax.set_title(title, fontsize=9.5, loc="left", color=INK)
-    ax.set_xlabel(xlabel, fontsize=8.5)
-    ax.set_ylim(0, vals.max() * 1.2); ax.grid(axis="y", color=GRID); ax.set_axisbelow(True)
-    ax.tick_params(axis="x", labelsize=7.5, rotation=30)
+        ax.text(x, v + 1, f"{v:.0f}%", ha="center", fontsize=5.6, color=INK)
+    ax.set_title(title, fontsize=7, loc="left", color=INK, pad=3)
+    ax.set_xlabel(xlabel, fontsize=6, labelpad=1.5)
+    ax.set_ylim(0, 45); ax.set_yticks([0, 10, 20, 30, 40])
+    ax.grid(axis="y", color=GRID); ax.set_axisbelow(True)
+    ax.tick_params(axis="x", labelsize=5.0, length=2, pad=1.5)
+    plt.setp(ax.get_xticklabels(), rotation=45, ha="right", rotation_mode="anchor")
+    ax.tick_params(axis="y", labelsize=5.6, length=2, pad=1.5)
 
 
 def main():
@@ -69,24 +72,46 @@ def main():
     rr = tr.groupby(rq, observed=True)["repurchase_30d"].agg(["mean", "size"])
     single = tr.loc[ratio.isna(), "repurchase_30d"]
 
-    fig, axes = plt.subplots(1, 3, figsize=(10.8, 3.1), gridspec_kw={"width_ratios": [1.1, 1.1, 1.3]})
-    bar(axes[0], rec.index.astype(str), rec["mean"], "(a) Rate by days since last order", "Days")
+    fig, axes = plt.subplots(1, 4, figsize=(6.5, 2.15), gridspec_kw={"width_ratios": [1.05, 0.95, 0.85, 0.95]}, layout="constrained")
+    bar(axes[0], rec.index.astype(str), rec["mean"], "(a) Days since last order", "Days")
     bar(axes[1], list(rr.index.astype(str)) + ["one day"], list(rr["mean"]) + [single.mean()],
-        "(b) Rate by recency / median gap", "Ratio (gray: single purchase day)",
+        "(b) Recency / median gap", "Ratio (gray: one day)",
         colors=[BLUE] * len(rr) + [GRAY])
-    axes[0].set_ylabel("30-day repurchase rate (%)")
+    axes[0].set_ylabel("Repurchase rate (%)", fontsize=6, labelpad=2)
     s = stats.sort_values("mutual_info")
-    axes[2].barh(s["feature"], s["mutual_info"], height=0.62,
+    axes[2].barh(s["feature"], s["mutual_info"], height=0.7,
                  color=[BLUE if m else GRAY for m in s["in_final_model"]])
     for yv, v in enumerate(s["mutual_info"]):
-        axes[2].text(v + 0.001, yv, f"{v:.3f}", va="center", fontsize=6.5, color=INK)
-    axes[2].set_xlim(0, s["mutual_info"].max() * 1.25)
-    axes[2].set_title("(c) Mutual information with repurchase", fontsize=9.5, loc="left", color=INK)
-    axes[2].tick_params(axis="y", labelsize=6.8); axes[2].tick_params(axis="x", labelsize=7)
+        axes[2].text(v + 0.001, yv, f"{v:.3f}", va="center", fontsize=4.6, color=INK)
+    axes[2].set_xlim(0, s["mutual_info"].max() * 1.3)
+    axes[2].set_title("(c) Mutual information", fontsize=7, loc="left", color=INK, pad=3)
+    axes[2].tick_params(axis="y", labelsize=4.9, length=1.5, pad=1); axes[2].tick_params(axis="x", labelsize=5, length=2, pad=1.5)
     axes[2].grid(axis="x", color=GRID); axes[2].set_axisbelow(True)
     axes[2].legend(handles=[Patch(color=BLUE, label="kept"), Patch(color=GRAY, label="dropped")],
-                   loc="lower right", fontsize=7, frameon=False)
-    fig.tight_layout(); fig.savefig(a.out_dir / "fig_efa_report.png"); plt.close(fig)
+                   loc="lower right", fontsize=5.2, frameon=False, handlelength=1.0, borderaxespad=0.2)
+    # (d) 文字提到的特徵之間的 Spearman ρ（下三角）
+    hm = ["recency_days", "frequency", "monetary", "median_gap_days", "orders_90d",
+          "spend_90d", "return_invoices", "return_ratio", "n_distinct_skus"]
+    short = ["recency", "frequency", "monetary", "med. gap", "orders 90d",
+             "spend 90d", "returns", "return ratio", "n SKUs"]
+    m = corr.loc[hm, hm].values.astype(float)
+    masked = np.where(np.tril(np.ones_like(m), -1) == 1, m, np.nan)
+    ax = axes[3]
+    im = ax.imshow(masked, cmap="RdBu_r", vmin=-1, vmax=1)
+    for i in range(len(hm)):
+        for j in range(i):
+            v = m[i, j]
+            ax.text(j, i, f"{v:.2f}".replace("0.", ".").replace("-.", "−."), ha="center", va="center",
+                    fontsize=3.9, color="white" if abs(v) >= 0.6 else INK)
+    ax.set_xticks(range(len(hm) - 1), short[:-1], rotation=60, ha="right", rotation_mode="anchor", fontsize=4.6)
+    ax.set_yticks(range(1, len(hm)), short[1:], fontsize=4.6)
+    ax.set_xlim(-0.5, len(hm) - 1.5); ax.set_ylim(len(hm) - 0.5, 0.5)
+    ax.tick_params(length=1, pad=1)
+    ax.spines[:].set_visible(False)
+    ax.set_title("(d) Spearman ρ", fontsize=7, loc="left", color=INK, pad=3)
+    fig.get_layout_engine().set(w_pad=0.02, h_pad=0.02, wspace=0.02)
+    fig.savefig(a.out_dir / "fig_efa_report.pdf")              # 向量檔，放進 LaTeX 最清楚
+    fig.savefig(a.out_dir / "fig_efa_report.png", dpi=300); plt.close(fig)
 
     dormant = tr[tr["recency_days"] > 365]
     summary = {
