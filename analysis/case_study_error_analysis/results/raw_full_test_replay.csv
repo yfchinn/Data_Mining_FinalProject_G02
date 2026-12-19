@@ -1,0 +1,14 @@
+feature_or_outcome,n,max_abs_diff,status
+recency_days,5633,0.0,PASS
+frequency,5633,0.0,PASS
+monetary,5633,1.1641532182693481e-10,PASS
+median_gap_days,5633,0.0,PASS
+recency_over_median_gap,5633,0.0,PASS
+orders_30d,5633,0.0,PASS
+orders_60d,5633,0.0,PASS
+orders_90d,5633,0.0,PASS
+spend_30d,5633,1.8189894035458565e-12,PASS
+spend_60d,5633,1.4551915228366852e-11,PASS
+spend_90d,5633,7.275957614183426e-12,PASS
+target_order_count_30d,5633,0.0,PASS
+target_spend_30d,5633,3.637978807091713e-12,PASS

@@ -1,0 +1,12 @@
+input,rows,status,detail
+LightGBM,5633,PASS,"exact IDs/labels, saved rank if present, all five monthly metrics"
+CatBoost_raw,5633,PASS,"exact IDs/labels, saved rank if present, all five monthly metrics"
+CatBoost_RFM,5633,PASS,"exact IDs/labels, saved rank if present, all five monthly metrics"
+XGBoost_raw,5633,PASS,"exact IDs/labels, saved rank if present, all five monthly metrics"
+XGBoost_RFM,5633,PASS,"exact IDs/labels, saved rank if present, all five monthly metrics"
+RFM,5633,PASS,"exact IDs/labels, saved rank if present, all five monthly metrics"
+Random,168990,PASS,"exact IDs/labels, saved rank if present, all five monthly metrics"
+SHAP,5633,PASS,Max additivity residual 1.97e-06 pp; top 3 match
+outputs/lightgbm/development_proposed_no_activity_change,30474,PASS,all six months match saved metrics
+outputs/baseline_catboost/development_rfm_search,30474,PASS,all six months match saved metrics
+outputs/baseline_xgboost/development_rfm_search,30474,PASS,all six months match saved metrics

@@ -1,0 +1,57 @@
+slice,group,comparator,actual_positives,ours_only_hits,baseline_only_hits,recall_gap,ci_low,ci_high,ci_note
+recency,0-30,CatBoost_RFM,616,54,42,0.01948051948051948,-0.011363636363636364,0.05194805194805195,fixed global policy; exploratory; suppressed for n+<20
+recency,0-30,XGBoost_RFM,616,57,37,0.032467532467532464,0.0016233766233766235,0.0633522727272725,fixed global policy; exploratory; suppressed for n+<20
+recency,180-365,CatBoost_RFM,174,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+recency,180-365,XGBoost_RFM,174,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+recency,30-90,CatBoost_RFM,436,29,12,0.0389908256880734,0.009174311926605505,0.06651376146788991,fixed global policy; exploratory; suppressed for n+<20
+recency,30-90,XGBoost_RFM,436,24,22,0.0045871559633027525,-0.027522935779816515,0.03216743119266024,fixed global policy; exploratory; suppressed for n+<20
+recency,90-180,CatBoost_RFM,170,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+recency,90-180,XGBoost_RFM,170,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+recency,>365,CatBoost_RFM,73,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+recency,>365,XGBoost_RFM,73,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+frequency,1,CatBoost_RFM,209,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+frequency,1,XGBoost_RFM,209,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+frequency,2-4,CatBoost_RFM,364,22,0,0.06043956043956044,0.03571428571428571,0.08516483516483517,fixed global policy; exploratory; suppressed for n+<20
+frequency,2-4,XGBoost_RFM,364,22,0,0.06043956043956044,0.038461538461538464,0.08516483516483517,fixed global policy; exploratory; suppressed for n+<20
+frequency,5+,CatBoost_RFM,896,61,54,0.0078125,-0.015625,0.03125,fixed global policy; exploratory; suppressed for n+<20
+frequency,5+,XGBoost_RFM,896,59,59,0.0,-0.0234375,0.0234375,fixed global policy; exploratory; suppressed for n+<20
+recent_activity,active90,CatBoost_RFM,1052,83,54,0.027566539923954372,0.005703422053231939,0.04847908745247148,fixed global policy; exploratory; suppressed for n+<20
+recent_activity,active90,XGBoost_RFM,1052,81,59,0.02091254752851711,-0.0028517110266159697,0.04277566539923954,fixed global policy; exploratory; suppressed for n+<20
+recent_activity,zero90,CatBoost_RFM,417,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+recent_activity,zero90,XGBoost_RFM,417,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+cadence,beyond typical gap,CatBoost_RFM,532,38,5,0.06203007518796992,0.03759398496240601,0.08646616541353383,fixed global policy; exploratory; suppressed for n+<20
+cadence,beyond typical gap,XGBoost_RFM,532,35,12,0.043233082706766915,0.016917293233082706,0.06954887218045112,fixed global policy; exploratory; suppressed for n+<20
+cadence,unavailable,CatBoost_RFM,221,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+cadence,unavailable,XGBoost_RFM,221,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+cadence,within typical gap,CatBoost_RFM,716,45,49,-0.00558659217877095,-0.03212290502793296,0.0223463687150838,fixed global policy; exploratory; suppressed for n+<20
+cadence,within typical gap,XGBoost_RFM,716,46,47,-0.0013966480446927375,-0.027932960893854747,0.025139664804469275,fixed global policy; exploratory; suppressed for n+<20
+tenure,0-90,CatBoost_RFM,169,25,0,0.14792899408284024,0.10059171597633136,0.20118343195266272,fixed global policy; exploratory; suppressed for n+<20
+tenure,0-90,XGBoost_RFM,169,25,0,0.14792899408284024,0.09467455621301775,0.20118343195266272,fixed global policy; exploratory; suppressed for n+<20
+tenure,90-365,CatBoost_RFM,302,25,0,0.08278145695364239,0.052980132450331126,0.11589403973509933,fixed global policy; exploratory; suppressed for n+<20
+tenure,90-365,XGBoost_RFM,302,26,1,0.08278145695364239,0.04966887417218543,0.11589403973509933,fixed global policy; exploratory; suppressed for n+<20
+tenure,>365,CatBoost_RFM,998,33,54,-0.021042084168336674,-0.03907815631262525,-0.003006012024048096,fixed global policy; exploratory; suppressed for n+<20
+tenure,>365,XGBoost_RFM,998,30,58,-0.028056112224448898,-0.04609218436873747,-0.009018036072144289,fixed global policy; exploratory; suppressed for n+<20
+country,UK,CatBoost_RFM,1327,71,49,0.016578749058025623,0.0007535795026375283,0.03240391861341371,fixed global policy; exploratory; suppressed for n+<20
+country,UK,XGBoost_RFM,1327,69,53,0.012057272042200452,-0.00452147701582517,0.028636021100226075,fixed global policy; exploratory; suppressed for n+<20
+country,non-UK,CatBoost_RFM,142,12,5,0.04929577464788732,-0.007042253521126761,0.1056338028169014,fixed global policy; exploratory; suppressed for n+<20
+country,non-UK,XGBoost_RFM,142,12,6,0.04225352112676056,-0.014084507042253521,0.09859154929577464,fixed global policy; exploratory; suppressed for n+<20
+spending,above refit Q3,CatBoost_RFM,803,55,54,0.0012453300124533001,-0.023661270236612703,0.0273972602739726,fixed global policy; exploratory; suppressed for n+<20
+spending,above refit Q3,XGBoost_RFM,803,53,59,-0.007471980074719801,-0.033623910336239106,0.017434620174346202,fixed global policy; exploratory; suppressed for n+<20
+spending,at/below refit Q3,CatBoost_RFM,666,28,0,0.042042042042042045,0.02702702702702703,0.057057057057057055,fixed global policy; exploratory; suppressed for n+<20
+spending,at/below refit Q3,XGBoost_RFM,666,28,0,0.042042042042042045,0.02702702702702703,0.05855855855855856,fixed global policy; exploratory; suppressed for n+<20
+single_dormant,other,CatBoost_RFM,1429,83,54,0.020293911826452064,0.004881035689293213,0.0363890832750175,fixed global policy; exploratory; suppressed for n+<20
+single_dormant,other,XGBoost_RFM,1429,81,59,0.015395381385584325,0.0,0.03150804758572419,fixed global policy; exploratory; suppressed for n+<20
+single_dormant,"single order, >365 days",CatBoost_RFM,40,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+single_dormant,"single order, >365 days",XGBoost_RFM,40,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+frequency_x_recency,repeat/0-90,CatBoost_RFM,952,83,54,0.03046218487394958,0.007352941176470588,0.0546218487394958,fixed global policy; exploratory; suppressed for n+<20
+frequency_x_recency,repeat/0-90,XGBoost_RFM,952,81,59,0.023109243697478993,0.0,0.04726890756302521,fixed global policy; exploratory; suppressed for n+<20
+frequency_x_recency,repeat/90-365,CatBoost_RFM,275,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+frequency_x_recency,repeat/90-365,XGBoost_RFM,275,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+frequency_x_recency,repeat/>365,CatBoost_RFM,33,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+frequency_x_recency,repeat/>365,XGBoost_RFM,33,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+frequency_x_recency,single/0-90,CatBoost_RFM,100,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+frequency_x_recency,single/0-90,XGBoost_RFM,100,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+frequency_x_recency,single/90-365,CatBoost_RFM,69,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+frequency_x_recency,single/90-365,XGBoost_RFM,69,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+frequency_x_recency,single/>365,CatBoost_RFM,40,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
+frequency_x_recency,single/>365,XGBoost_RFM,40,0,0,0.0,0.0,0.0,fixed global policy; exploratory; suppressed for n+<20
