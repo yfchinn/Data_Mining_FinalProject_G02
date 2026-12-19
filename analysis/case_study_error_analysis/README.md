@@ -1,8 +1,6 @@
 # Final Project — Case Study & Error Analysis (§8.2 and §9)
 
 ## Scope
-This is a retrospective audit of the frozen original model and predictions at commit
-`d30a0f3ccbdcae7eb1ff0a824ebe72ff869c3634` (Final Project main, December 16).
 The task is natural 30-day repurchase ranking for existing identifiable customers, not
 churn classification, promotion response, or causal uplift. Primary decision: select
 the top ceil(10% × N) with score descending, customer ID ascending. The original goal is
@@ -80,10 +78,3 @@ a limited delivery environment. The provided verified results used raw transacti
   a 0% recall segment should automatically be prioritized under the same objective.
   A reactivation objective and incremental lift need different prospective tests.
 
-## HW3 lessons applied
-Exact persisted predictions before any refit/replay; immutable source hashes;
-one-to-one semantic keys and label assertions; deterministic tie/rank policy;
-separate primary and supplementary estimands; complete population analysis in
-addition to examples; correlated-feature attribution caveats; sample sizes and
-paired CIs; frozen thresholds; no test tuning; no incomplete "success" marker.
-Original code and old results remain untouched.
